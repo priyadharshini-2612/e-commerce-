@@ -1,6 +1,7 @@
 const loginSection = document.getElementById('loginSection');
 const productSection = document.getElementById('productSection');
 const cartSection = document.getElementById('cartSection');
+const paymentSection = document.getElementById('paymentSection');
 const orderSection = document.getElementById('orderSection');
 const adminSection = document.getElementById('adminSection');
 const productList = document.getElementById('productList');
@@ -15,6 +16,20 @@ const checkoutButton = document.getElementById('checkoutButton');
 const submitLogin = document.getElementById('submitLogin');
 const emailInput = document.getElementById('emailInput');
 const passwordInput = document.getElementById('passwordInput');
+const registerName = document.getElementById('registerName');
+const registerEmail = document.getElementById('registerEmail');
+const registerPassword = document.getElementById('registerPassword');
+const submitRegister = document.getElementById('submitRegister');
+const searchInput = document.getElementById('searchInput');
+const minPriceInput = document.getElementById('minPriceInput');
+const maxPriceInput = document.getElementById('maxPriceInput');
+const clearFilters = document.getElementById('clearFilters');
+const paymentAmount = document.getElementById('paymentAmount');
+const cardNumber = document.getElementById('cardNumber');
+const cardExpiry = document.getElementById('cardExpiry');
+const cardCvv = document.getElementById('cardCvv');
+const payButton = document.getElementById('payButton');
+const cancelPayment = document.getElementById('cancelPayment');
 const cartCount = document.getElementById('cartCount');
 const addProductButton = document.getElementById('addProductButton');
 const adminName = document.getElementById('adminName');
@@ -28,9 +43,11 @@ let currentUser = JSON.parse(localStorage.getItem('shopUser')) || null;
 let cart = JSON.parse(localStorage.getItem('shopCart')) || [];
 let products = [];
 let orders = [];
+let filteredProducts = [];
 
 const api = {
   login: '/api/auth/login',
+  register: '/api/auth/register',
   products: '/api/products',
   orders: '/api/orders',
   adminOrders: '/api/admin/orders',
@@ -62,9 +79,24 @@ function updateUI() {
   cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
 }
 
+function applyFilters() {
+  const searchValue = searchInput.value.trim().toLowerCase();
+  const minPrice = Number(minPriceInput.value || 0);
+  const maxPrice = Number(maxPriceInput.value || Infinity);
+
+  filteredProducts = products.filter((product) => {
+    const matchesSearch = product.name.toLowerCase().includes(searchValue) || product.description.toLowerCase().includes(searchValue);
+    const matchesMin = product.price >= minPrice;
+    const matchesMax = product.price <= maxPrice;
+    return matchesSearch && matchesMin && matchesMax;
+  });
+  renderProducts();
+}
+
 async function fetchProducts() {
   const res = await fetch(api.products);
   products = await res.json();
+  filteredProducts = products.slice();
   renderProducts();
   if (currentUser && currentUser.role === 'admin') {
     fetchAdminOrders();
@@ -97,7 +129,7 @@ socket.on('orderStatusUpdated', (order) => {
 
 function renderProducts() {
   productList.innerHTML = '';
-  products.forEach((product) => {
+  filteredProducts.forEach((product) => {
     const card = document.createElement('div');
     card.className = 'product-card';
     card.innerHTML = `
@@ -260,6 +292,35 @@ async function handleLogin() {
   alert(`Logged in as ${currentUser.name}`);
 }
 
+async function handleRegister() {
+  const name = registerName.value.trim();
+  const email = registerEmail.value.trim();
+  const password = registerPassword.value.trim();
+  if (!name || !email || !password) {
+    alert('Complete all registration fields');
+    return;
+  }
+  const res = await fetch(api.register, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, email, password })
+  });
+  if (!res.ok) {
+    const error = await res.json();
+    alert(error.message || 'Registration failed');
+    return;
+  }
+  const user = await res.json();
+  currentUser = user;
+  localStorage.setItem('shopUser', JSON.stringify(currentUser));
+  registerName.value = '';
+  registerEmail.value = '';
+  registerPassword.value = '';
+  updateUI();
+  fetchOrders();
+  alert(`Registered and logged in as ${currentUser.name}`);
+}
+
 function handleLogout() {
   currentUser = null;
   localStorage.removeItem('shopUser');
@@ -284,18 +345,49 @@ async function checkout() {
     alert('Cart is empty');
     return;
   }
+  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  paymentAmount.textContent = `$${total.toFixed(2)}`;
+  cartSection.classList.add('hidden');
+  paymentSection.classList.remove('hidden');
+}
+
+async function handlePayment() {
+  const card = cardNumber.value.trim();
+  const expiry = cardExpiry.value.trim();
+  const cvv = cardCvv.value.trim();
+  if (!card || !expiry || !cvv) {
+    alert('Complete payment details');
+    return;
+  }
+  if (card.length < 15 || cvv.length < 3) {
+    alert('Enter valid card information');
+    return;
+  }
   const res = await fetch(api.orders, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ user: currentUser, cart })
   });
+  if (!res.ok) {
+    alert('Payment failed');
+    return;
+  }
   const order = await res.json();
   cart = [];
   localStorage.setItem('shopCart', JSON.stringify(cart));
   renderCart();
   updateUI();
   fetchOrders();
-  alert(`Order placed: #${order.id}`);
+  paymentSection.classList.add('hidden');
+  cardNumber.value = '';
+  cardExpiry.value = '';
+  cardCvv.value = '';
+  alert(`Payment successful. Order #${order.id}`);
+}
+
+function cancelPaymentProcess() {
+  paymentSection.classList.add('hidden');
+  cartSection.classList.remove('hidden');
 }
 
 async function addProduct() {
@@ -337,7 +429,20 @@ logoutButton.addEventListener('click', handleLogout);
 viewCart.addEventListener('click', () => showSection('cart'));
 closeCart.addEventListener('click', () => cartSection.classList.add('hidden'));
 checkoutButton.addEventListener('click', checkout);
+payButton.addEventListener('click', handlePayment);
+cancelPayment.addEventListener('click', cancelPaymentProcess);
 submitLogin.addEventListener('click', handleLogin);
+submitRegister.addEventListener('click', handleRegister);
+searchInput.addEventListener('input', applyFilters);
+minPriceInput.addEventListener('input', applyFilters);
+maxPriceInput.addEventListener('input', applyFilters);
+clearFilters.addEventListener('click', () => {
+  searchInput.value = '';
+  minPriceInput.value = '';
+  maxPriceInput.value = '';
+  filteredProducts = products.slice();
+  renderProducts();
+});
 addProductButton.addEventListener('click', addProduct);
 
 updateUI();

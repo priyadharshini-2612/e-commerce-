@@ -43,6 +43,33 @@ main {
   margin-bottom: 24px;
 }
 
+.product-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.product-controls input,
+.product-controls button {
+  flex: 1 1 180px;
+}
+
+.auth-card {
+  margin-bottom: 16px;
+}
+
+.payment-card {
+  max-width: 520px;
+}
+
+.cart-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
 .section-header {
   display: flex;
   justify-content: space-between;

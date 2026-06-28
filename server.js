@@ -144,6 +144,24 @@ app.post('/api/auth/login', async (req, res) => {
   }
 });
 
+app.post('/api/auth/register', async (req, res) => {
+  const { name, email, password } = req.body;
+  if (!name || !email || !password) {
+    return res.status(400).json({ message: 'All fields are required' });
+  }
+  try {
+    const existing = await dbGet('SELECT id FROM users WHERE email = ?', [email]);
+    if (existing) {
+      return res.status(409).json({ message: 'Email already registered' });
+    }
+    const result = await dbRun('INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)', [name, email, password, 'user']);
+    const user = await dbGet('SELECT id, name, email, role FROM users WHERE id = ?', [result.lastID]);
+    res.json(user);
+  } catch (error) {
+    res.status(500).json({ message: 'Registration failed' });
+  }
+});
+
 app.get('/api/products', async (req, res) => {
   try {
     const products = await dbAll('SELECT * FROM products');

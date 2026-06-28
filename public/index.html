@@ -18,14 +18,25 @@
 
   <main>
     <section class="section" id="loginSection">
-      <h2>Login</h2>
-      <div class="card">
+      <h2>Account</h2>
+      <div class="card auth-card">
+        <h3>Login</h3>
         <label>Email</label>
         <input id="emailInput" type="email" placeholder="admin@shop.com" />
         <label>Password</label>
         <input id="passwordInput" type="password" placeholder="admin123" />
         <button id="submitLogin">Login</button>
         <p class="hint">Use admin@shop.com/admin123 or user@shop.com/user123</p>
+      </div>
+      <div class="card auth-card">
+        <h3>Register</h3>
+        <label>Name</label>
+        <input id="registerName" type="text" placeholder="Your name" />
+        <label>Email</label>
+        <input id="registerEmail" type="email" placeholder="newuser@shop.com" />
+        <label>Password</label>
+        <input id="registerPassword" type="password" placeholder="password123" />
+        <button id="submitRegister">Register</button>
       </div>
     </section>
 
@@ -37,6 +48,12 @@
           <button id="viewCart">View Cart</button>
         </div>
       </div>
+      <div class="product-controls">
+        <input id="searchInput" type="text" placeholder="Search products..." />
+        <input id="minPriceInput" type="number" min="0" placeholder="Min price" />
+        <input id="maxPriceInput" type="number" min="0" placeholder="Max price" />
+        <button id="clearFilters">Clear Filters</button>
+      </div>
       <div id="productList" class="grid"></div>
     </section>
 
@@ -46,6 +63,21 @@
       <div class="cart-actions">
         <button id="checkoutButton">Checkout</button>
         <button id="closeCart">Close Cart</button>
+      </div>
+    </section>
+
+    <section class="section hidden" id="paymentSection">
+      <h2>Payment</h2>
+      <div class="card payment-card">
+        <p>Payment amount: <strong id="paymentAmount">$0.00</strong></p>
+        <label>Card number</label>
+        <input id="cardNumber" type="text" placeholder="4242 4242 4242 4242" />
+        <label>Expiry</label>
+        <input id="cardExpiry" type="text" placeholder="MM/YY" />
+        <label>CVV</label>
+        <input id="cardCvv" type="text" placeholder="123" />
+        <button id="payButton">Pay Now</button>
+        <button id="cancelPayment" class="secondary">Cancel</button>
       </div>
     </section>
 
