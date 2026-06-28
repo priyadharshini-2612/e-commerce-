@@ -1,0 +1,1 @@
+{"name":"e-commerce-app","version":"1.0.0","description":"Simple e-commerce app with Node.js and vanilla JavaScript frontend.","main":"server.js","scripts":{"start":"node server.js"},"dependencies":{"cors":"^2.8.5","express":"^4.18.4","socket.io":"^4.8.3","sqlite3":"^6.0.1"}}
